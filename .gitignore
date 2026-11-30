@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+.DS_Store
+
+/src/generated/prisma
+
+uploads/*
+!uploads/.gitkeep
+

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edusales API — Backend Penjualan Edukasi</title>
+  <meta name="description" content="Edusales API: backend REST modular dengan autentikasi JWT dan dokumentasi otomatis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b16;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e9edf6;
+      --muted: #9aa4bd;
+      --indigo: #6366f1;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --blue: #60a5fa;
+      --red: #f87171;
+      --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .blob.one { width: 480px; height: 480px; background: #4338ca; top: -160px; left: -120px; }
+    .blob.two { width: 420px; height: 420px; background: #0e7490; bottom: -140px; right: -100px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 64px; }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand svg { width: 30px; height: 30px; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); }
+
+    .hero { text-align: center; padding: 56px 0 40px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .badge.online { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.online .dot { background: var(--green); animation: pulse 1.6s infinite; }
+    .badge.offline { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+    .badge.offline .dot { background: var(--red); }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+    }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; margin: 22px 0 12px; }
+    .grad {
+      background: linear-gradient(92deg, var(--indigo), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p.sub { color: var(--muted); font-size: 1.08rem; max-width: 620px; margin: 0 auto; }
+    .cta { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 26px;
+      border-radius: 12px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-block;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary {
+      color: #fff;
+      background: linear-gradient(92deg, var(--indigo), #4f46e5 60%, #0891b2);
+      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.4);
+    }
+    .btn.ghost { color: var(--text); border: 1px solid var(--border); background: var(--surface); }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+    .stats div { display: flex; flex-direction: column; }
+    .stats strong { font-size: 1.5rem; font-weight: 800; }
+    .stats span { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    section.block { margin-top: 64px; }
+    section.block h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    section.block > p.desc { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+    .stack { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stack span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 72px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    footer a { color: var(--muted); }
+
+    .rise { opacity: 0; animation: rise 0.7s ease forwards; }
+    .rise.d1 { animation-delay: 0.1s; }
+    .rise.d2 { animation-delay: 0.2s; }
+    .rise.d3 { animation-delay: 0.3s; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <div class="wrap">
+    <nav class="rise">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="url(#g1)"/>
+          <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="url(#g1)" opacity="0.7"/>
+          <defs>
+            <linearGradient id="g1" x1="1" y1="3" x2="23" y2="21">
+              <stop stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        Edusales API
+      </div>
+      <div class="nav-links">
+        <a href="/docs">Dokumentasi</a>
+        <a href="/openapi.json">OpenAPI</a>
+        <a href="/health">Status</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="badge rise d1" id="status-badge"><span class="dot"></span> Mengecek status&hellip;</div>
+      <h1 class="rise d1">Edusales <span class="grad">API</span></h1>
+      <p class="sub rise d2">Backend REST modular untuk platform penjualan edukasi &mdash; cepat, aman dengan JWT, dan terdokumentasi otomatis.</p>
+      <div class="cta rise d2">
+        <a class="btn primary" href="/docs">Buka Dokumentasi &rarr;</a>
+        <a class="btn ghost" href="/openapi.json">OpenAPI JSON</a>
+      </div>
+      <div class="stats rise d3">
+        <div><strong id="stat-endpoints">&ndash;</strong><span>Endpoint</span></div>
+        <div><strong>v0.1.0</strong><span>Versi</span></div>
+        <div><strong>JWT</strong><span>Autentikasi</span></div>
+      </div>
+    </header>
+
+    <section class="block">
+      <h2>Teknologi</h2>
+      <p class="desc">Stack modern yang cepat dan bertipe penuh.</p>
+      <div class="stack">
+        <span>Fastify 5</span>
+        <span>TypeScript</span>
+        <span>JWT</span>
+        <span>Zod</span>
+        <span>Scalar</span>
+        <span>Vitest</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; <span id="year"></span> Edusales API &mdash; v0.1.0</span>
+      <span>Dibangun dengan Fastify &bull; <a href="/docs">Dokumentasi</a></span>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    async function checkStatus() {
+      var badge = document.getElementById('status-badge');
+      try {
+        var res = await fetch('/health');
+        var data = await res.json();
+        if (res.ok && data.success && data.data && data.data.status === 'ok') {
+          badge.classList.add('online');
+          badge.innerHTML = '<span class="dot"></span> API Online';
+          return;
+        }
+        throw new Error('unhealthy');
+      } catch (e) {
+        badge.classList.add('offline');
+        badge.innerHTML = '<span class="dot"></span> API Offline';
+      }
+    }
+
+    async function loadEndpointCount() {
+      var el = document.getElementById('stat-endpoints');
+      try {
+        var res = await fetch('/openapi.json');
+        var spec = await res.json();
+        var count = Object.keys(spec.paths || {}).reduce(function (n, p) {
+          return n + Object.keys(spec.paths[p]).length;
+        }, 0);
+        el.textContent = count;
+      } catch (e) {
+        el.textContent = '4';
+      }
+    }
+
+    checkStatus();
+    loadEndpointCount();
+  </script>
+</body>
+</html>
